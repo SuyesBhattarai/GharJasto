@@ -1,5 +1,5 @@
-
-import 'package:flutter/material.dart';
+ import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 import 'login_page.dart';
 
 class SignupPage extends StatefulWidget {
@@ -10,64 +10,48 @@ class SignupPage extends StatefulWidget {
 }
 
 class _SignupPageState extends State<SignupPage> {
-  final _formKey = GlobalKey<FormState>();
-
   final TextEditingController nameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
-  final TextEditingController confirmPasswordController =
-      TextEditingController();
+  final TextEditingController confirmPasswordController = TextEditingController();
 
   String? selectedRole;
+  final List<String> roles = const ['User', 'Admin', 'Homestay Owner'];
 
-  // Common Input Decoration
-  InputDecoration inputDecoration(String hint) {
-    return InputDecoration(
-      hintText: hint,
-      hintStyle: const TextStyle(
-        color: Colors.lightGreen,
-        fontSize: 14,
-      ),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 12,
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(6),
-        borderSide: const BorderSide(color: Colors.grey),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(6),
-        borderSide: const BorderSide(color: Colors.teal),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(6),
-        borderSide: const BorderSide(color: Colors.red),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(6),
-        borderSide: const BorderSide(color: Colors.red),
-      ),
-    );
-  }
+  void _signup() {
+    final name = nameController.text.trim();
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+    final confirmPassword = confirmPasswordController.text;
 
-  // Signup Validation
-  void signup() {
-    if (_formKey.currentState!.validate()) {
+    if (name.isEmpty ||
+        selectedRole == null ||
+        email.isEmpty ||
+        password.isEmpty ||
+        confirmPassword.isEmpty) {
+      _showMessage('Please fill in all fields');
+    } else if (!email.contains('@')) {
+      _showMessage('Email must contain @');
+    } else if (password.length < 8) {
+      _showMessage('Password must be at least 8 characters');
+    } else if (password != confirmPassword) {
+      _showMessage('Passwords do not match');
+    } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Signup validation successful!'),
-          backgroundColor: Colors.green,
+          backgroundColor: AppTheme.success,
         ),
       );
-
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
-          builder: (context) => const LoginPage(),
-        ),
+        MaterialPageRoute(builder: (_) => const LoginPage()),
       );
     }
+  }
+
+  void _showMessage(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
   @override
@@ -79,279 +63,195 @@ class _SignupPageState extends State<SignupPage> {
     super.dispose();
   }
 
+  InputDecoration _inputDecoration(String hint) {
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: TextStyle(color: Colors.green.shade400, fontSize: 13),
+      filled: true,
+      fillColor: Colors.transparent,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: BorderSide(color: Colors.brown.shade300),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: AppTheme.accent, width: 1.5),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.amber[50],
+      backgroundColor: AppTheme.surface,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 20,
-            vertical: 16,
-          ),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // App Name
-                const Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'GharJasto',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.green,
-                      ),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'GharJasto',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.accent,
                     ),
-                    Text(
-                      'Feels Like Home',
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: Colors.brown,
-                      ),
+                  ),
+                  Text(
+                    'Feels Like Home',
+                    style: TextStyle(fontSize: 13, color: AppTheme.secondary),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 22),
+              const Text(
+                'Create Account',
+                style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.accent,
+                ),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Sign up to find Comfortable Stay In Nepal',
+                style: TextStyle(fontSize: 13, color: AppTheme.secondary),
+              ),
+              const SizedBox(height: 22),
+              const Text(
+                'Full Name',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.secondary,
+                ),
+              ),
+              const SizedBox(height: 6),
+              TextField(
+                controller: nameController,
+                decoration: _inputDecoration('Enter Your Full Name'),
+              ),
+              const SizedBox(height: 14),
+              const Text(
+                'Select Role',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.secondary,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.brown.shade300),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: selectedRole,
+                    hint: const Text(
+                      'Select your role',
+                      style: TextStyle(fontSize: 13, color: AppTheme.secondary),
                     ),
-                  ],
-                ),
-
-                const SizedBox(height: 32),
-
-                // Heading
-                const Text(
-                  'Create Account',
-                  style: TextStyle(
-                    fontSize: 34,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.teal,
+                    isExpanded: true,
+                    items: roles
+                        .map(
+                          (role) => DropdownMenuItem(
+                            value: role,
+                            child: Text(role),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (value) => setState(() => selectedRole = value),
                   ),
                 ),
-
-                const SizedBox(height: 4),
-
-                const Text(
-                  'Sign up to find Comfortable Stay In Nepal',
-                  style: TextStyle(
-                    fontSize: 15,
-                    color: Colors.brown,
-                  ),
+              ),
+              const SizedBox(height: 14),
+              const Text(
+                'Email Address',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.secondary,
                 ),
-
-                const SizedBox(height: 28),
-
-                // Full Name
-                const Text(
-                  'Full Name',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.black,
-                  ),
+              ),
+              const SizedBox(height: 6),
+              TextField(
+                controller: emailController,
+                keyboardType: TextInputType.emailAddress,
+                decoration: _inputDecoration('Enter your Email Address (@)'),
+              ),
+              const SizedBox(height: 14),
+              const Text(
+                'Password',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.secondary,
                 ),
-
-                const SizedBox(height: 6),
-
-                TextFormField(
-                  controller: nameController,
-                  decoration: inputDecoration('Enter Your Full Name'),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Please enter your full name';
-                    }
-                    return null;
-                  },
+              ),
+              const SizedBox(height: 6),
+              TextField(
+                controller: passwordController,
+                obscureText: true,
+                decoration: _inputDecoration('Enter your Password (min 8 chars)'),
+              ),
+              const SizedBox(height: 14),
+              const Text(
+                'Confirm Password',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.secondary,
                 ),
-
-                const SizedBox(height: 20),
-
-                // Role Dropdown
-                const Text(
-                  'Select Role',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.black,
-                  ),
-                ),
-
-                const SizedBox(height: 6),
-
-                DropdownButtonFormField<String>(
-                  decoration: inputDecoration('Select your role'),
-                  value: selectedRole,
-                  isExpanded: true,
-                  items: const [
-                    DropdownMenuItem(
-                      value: 'User',
-                      child: Text('User'),
+              ),
+              const SizedBox(height: 6),
+              TextField(
+                controller: confirmPasswordController,
+                obscureText: true,
+                decoration: _inputDecoration('Enter your Confirm Password'),
+              ),
+              const SizedBox(height: 26),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF6D4C41),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    DropdownMenuItem(
-                      value: 'Homestay Owner',
-                      child: Text('Homestay Owner'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'Admin',
-                      child: Text('Admin'),
-                    ),
-                  ],
-                  onChanged: (value) {
-                    setState(() {
-                      selectedRole = value;
-                    });
-                  },
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please select your role';
-                    }
-                    return null;
-                  },
-                ),
-
-                const SizedBox(height: 20),
-
-                // Email Address
-                const Text(
-                  'Email Address',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.black,
+                  ),
+                  onPressed: _signup,
+                  child: const Text(
+                    'Sign Up',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                 ),
-
-                const SizedBox(height: 6),
-
-                TextFormField(
-                  controller: emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: inputDecoration(
-                    'Enter your Email Address (@)',
-                  ),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Please enter your email address';
-                    }
-
-                    final emailRegex = RegExp(
-                      r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+              ),
+              const SizedBox(height: 14),
+              Center(
+                child: TextButton(
+                  onPressed: () {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(builder: (_) => const LoginPage()),
                     );
-
-                    if (!emailRegex.hasMatch(value.trim())) {
-                      return 'Please enter a valid email address';
-                    }
-
-                    return null;
                   },
-                ),
-
-                const SizedBox(height: 20),
-
-                // Password
-                const Text(
-                  'Password',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.black,
+                  child: const Text(
+                    'Already Have a Account? Login',
+                    style: TextStyle(fontSize: 13, color: AppTheme.secondary),
                   ),
                 ),
-
-                const SizedBox(height: 6),
-
-                TextFormField(
-                  controller: passwordController,
-                  obscureText: true,
-                  decoration: inputDecoration(
-                    'Enter Your Password (min 8 chars)',
-                  ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your password';
-                    }
-
-                    if (value.length < 8) {
-                      return 'Password must be at least 8 characters';
-                    }
-
-                    return null;
-                  },
-                ),
-
-                const SizedBox(height: 20),
-
-                // Confirm Password
-                const Text(
-                  'Confirm Password',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.black,
-                  ),
-                ),
-
-                const SizedBox(height: 6),
-
-                TextFormField(
-                  controller: confirmPasswordController,
-                  obscureText: true,
-                  decoration: inputDecoration(
-                    'Enter your Confirm Password',
-                  ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please confirm your password';
-                    }
-
-                    if (value != passwordController.text) {
-                      return 'Passwords do not match';
-                    }
-
-                    return null;
-                  },
-                ),
-
-                const SizedBox(height: 32),
-
-                // Sign Up Button
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.brown,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    onPressed: signup,
-                    child: const Text(
-                      'Sign Up',
-                      style: TextStyle(fontSize: 16),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 16),
-
-                // Login Navigation
-                Center(
-                  child: TextButton(
-                    onPressed: () {
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const LoginPage(),
-                        ),
-                      );
-                    },
-                    child: const Text(
-                      'Already Have a Account? Login',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.brown,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
