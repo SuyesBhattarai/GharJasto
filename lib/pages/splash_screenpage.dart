@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'onboarding_screen_pageone.dart';
-
+import 'package:ghar_jasto/pages/onboarding_page_one.dart';
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
 
